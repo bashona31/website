@@ -32,9 +32,7 @@ export default function NFTUploader({ onFileSelect, preview }: NFTUploaderProps)
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      onFileSelect(file);
-    }
+    if (file) onFileSelect(file);
   }, [onFileSelect]);
 
   return (
@@ -48,30 +46,61 @@ export default function NFTUploader({ onFileSelect, preview }: NFTUploaderProps)
             exit={{ opacity: 0, scale: 0.95 }}
             className="relative group"
           >
-            <div className="relative aspect-square rounded-3xl overflow-hidden border border-white/[0.08]">
-              <img
-                src={preview}
-                alt="NFT Preview"
-                className="w-full h-full object-cover"
-              />
-              {/* Overlay on hover */}
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <button
+            <div
+              className="relative aspect-square rounded-2xl overflow-hidden"
+              style={{
+                border: "1px solid rgba(168, 85, 247, 0.2)",
+                boxShadow: "0 12px 40px rgba(0,0,0,0.4), 0 0 30px rgba(168,85,247,0.05)",
+              }}
+            >
+              <img src={preview} alt="NFT Preview" className="w-full h-full object-cover" />
+              
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-end justify-center pb-6">
+                <motion.button
                   onClick={() => onFileSelect(null)}
-                  className="px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 text-sm font-medium hover:bg-red-500/30 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                  style={{
+                    background: "rgba(239, 68, 68, 0.15)",
+                    border: "1px solid rgba(239, 68, 68, 0.3)",
+                    color: "#f87171",
+                    backdropFilter: "blur(12px)",
+                  }}
                 >
-                  Remove
-                </button>
+                  Remove Image
+                </motion.button>
+              </div>
+
+              {/* Corner badge */}
+              <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider"
+                style={{
+                  background: "rgba(16, 185, 129, 0.15)",
+                  border: "1px solid rgba(16, 185, 129, 0.25)",
+                  color: "#34d399",
+                  backdropFilter: "blur(8px)",
+                }}
+              >
+                Ready
               </div>
             </div>
-            {/* Success indicator */}
+
+            {/* Upload status */}
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-3 flex items-center gap-2 justify-center"
+              className="mt-3 flex items-center justify-center gap-2"
             >
-              <span className="w-2 h-2 rounded-full bg-neon-green" />
-              <span className="text-xs text-neon-green font-medium">Image ready</span>
+              <div className="w-full h-1 rounded-full overflow-hidden bg-white/[0.04]">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-neon-purple to-neon-blue"
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 1.5, ease: "easeOut" }}
+                />
+              </div>
+              <span className="text-[10px] text-green-400 font-medium whitespace-nowrap">Uploaded</span>
             </motion.div>
           </motion.div>
         ) : (
@@ -83,60 +112,72 @@ export default function NFTUploader({ onFileSelect, preview }: NFTUploaderProps)
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`
-              relative aspect-square rounded-3xl border-2 border-dashed
-              flex flex-col items-center justify-center cursor-pointer
-              transition-all duration-300
-              ${isDragging
-                ? "border-neon-purple bg-neon-purple/5 shadow-[0_0_30px_rgba(168,85,247,0.1)]"
-                : "border-white/[0.08] bg-white/[0.01] hover:border-white/[0.15] hover:bg-white/[0.03]"
-              }
-            `}
+            className="relative aspect-square rounded-2xl cursor-pointer transition-all duration-500"
+            style={{
+              background: isDragging
+                ? "linear-gradient(135deg, rgba(168,85,247,0.06) 0%, rgba(59,130,246,0.03) 100%)"
+                : "linear-gradient(135deg, rgba(255,255,255,0.015) 0%, rgba(255,255,255,0.005) 100%)",
+              border: isDragging
+                ? "2px dashed rgba(168, 85, 247, 0.5)"
+                : "2px dashed rgba(255,255,255,0.06)",
+              boxShadow: isDragging
+                ? "inset 0 0 40px rgba(168,85,247,0.05), 0 0 30px rgba(168,85,247,0.08)"
+                : "none",
+            }}
           >
             <input
               type="file"
               accept="image/*"
               onChange={handleFileInput}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
 
-            <motion.div
-              animate={isDragging ? { scale: 1.1, y: -5 } : { scale: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="flex flex-col items-center gap-4"
-            >
-              {/* Upload icon */}
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-colors duration-300 ${
-                isDragging ? "bg-neon-purple/20" : "bg-white/[0.03]"
-              }`}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={isDragging ? "#a855f7" : "rgba(255,255,255,0.3)"} strokeWidth="1.5">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" strokeLinecap="round" strokeLinejoin="round"/>
-                  <polyline points="17,8 12,3 7,8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <line x1="12" y1="3" x2="12" y2="15" strokeLinecap="round"/>
-                </svg>
-              </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6">
+              <motion.div
+                animate={isDragging ? { scale: 1.1, y: -5 } : { scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                {/* Upload icon */}
+                <div
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-2 transition-all duration-300"
+                  style={{
+                    background: isDragging ? "rgba(168,85,247,0.12)" : "rgba(255,255,255,0.02)",
+                    border: isDragging ? "1px solid rgba(168,85,247,0.25)" : "1px solid rgba(255,255,255,0.05)",
+                  }}
+                >
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={isDragging ? "#a855f7" : "rgba(255,255,255,0.25)"} strokeWidth="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" strokeLinecap="round" strokeLinejoin="round"/>
+                    <polyline points="17,8 12,3 7,8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <line x1="12" y1="3" x2="12" y2="15" strokeLinecap="round"/>
+                  </svg>
+                </div>
+              </motion.div>
 
               <div className="text-center">
-                <p className={`text-sm font-medium mb-1 ${isDragging ? "text-neon-purple" : "text-white/60"}`}>
-                  {isDragging ? "Drop your image here" : "Drag & drop your artwork"}
+                <p className={`text-sm font-semibold mb-1.5 transition-colors duration-300 ${isDragging ? "text-neon-purple" : "text-white/50"}`}>
+                  {isDragging ? "Drop your artwork here" : "Drag & drop your artwork"}
                 </p>
-                <p className="text-xs text-white/30">
-                  or click to browse
-                </p>
+                <p className="text-[11px] text-white/20">or click to browse files</p>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap justify-center">
+              {/* Format badges */}
+              <div className="flex items-center gap-1.5 flex-wrap justify-center">
                 {["PNG", "JPG", "GIF", "SVG", "WEBP"].map((format) => (
                   <span
                     key={format}
-                    className="px-2 py-0.5 text-[10px] rounded-md bg-white/[0.03] border border-white/[0.06] text-white/30"
+                    className="px-2 py-0.5 text-[9px] font-medium rounded-md"
+                    style={{
+                      background: "rgba(255,255,255,0.02)",
+                      border: "1px solid rgba(255,255,255,0.05)",
+                      color: "rgba(255,255,255,0.25)",
+                    }}
                   >
                     {format}
                   </span>
                 ))}
               </div>
-              <p className="text-[10px] text-white/20">Max size: 50MB</p>
-            </motion.div>
+              <p className="text-[9px] text-white/15">Max size: 50MB • Recommended: 1000x1000px</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
